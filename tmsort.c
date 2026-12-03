@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
+#include <pthread.h>
 #include <errno.h>
 
 #include <assert.h>
@@ -77,6 +77,48 @@ void merge_sort_aux(long nums[], int from, int to, long target[]) {
   merge(nums, from, mid, to, target);
 }
 
+//thread argument
+typedef struct {
+  long *nums;
+  long *target;
+  int from;
+  int to;
+  int threads;
+} sort_args_t;
+
+void merge_sort_parallel(long nums[], int from, int to, long target[], int threads);
+
+//start of thread
+void *sort_thread(void *arg) {
+  sort_args_t *args = (sort_args_t *) arg;
+  merge_sort_parallel(args->nums, args->from, args->to, args->target, args->threads);
+  return NULL;
+}
+
+void merge_sort_parallel(long nums[], int from, int to, long target[], int threads) {
+  // when one thread left- use sngle-threaded merge sort.
+  if (threads <= 1 || to - from <= 1) {
+    merge_sort_aux(nums, from, to, target);
+    return;
+  }
+
+  int mid = (from + to) / 2;
+  int left_threads = threads / 2;
+
+  // left half in a new thread with half of the threads.
+  sort_args_t left = { target, nums, from, mid, left_threads };
+  pthread_t left_thread;
+  int rc = pthread_create(&left_thread, NULL, sort_thread, &left);
+  assert(rc == 0);
+
+  // sort  right half in thread with remaining threads.
+  merge_sort_parallel(target, mid, to, nums, threads - left_threads);
+
+  // merge the two sorted halves after left thread joined
+  rc = pthread_join(left_thread, NULL);
+  assert(rc == 0);
+  merge(nums, from, mid, to, target);
+}
 
 /**
  * Sort the given array and return the sorted version.
@@ -91,7 +133,7 @@ long *merge_sort(long nums[], int count) {
 
   memmove(result, nums, count * sizeof(long));
 
-  merge_sort_aux(nums, 0, count, result);
+  merge_sort_parallel(nums, 0, count, result, thread_count);
 
   return result;
 }
