@@ -77,7 +77,7 @@ void merge_sort_aux(long nums[], int from, int to, long target[]) {
   merge(nums, from, mid, to, target);
 }
 
-//thread argument
+//bundle everything a thread needs to sort, with no data shared between threads, split in slices
 typedef struct {
   long *nums;
   long *target;
@@ -88,13 +88,14 @@ typedef struct {
 
 void merge_sort_parallel(long nums[], int from, int to, long target[], int threads);
 
-//start of thread
+//sorts slice by arg, returns null
 void *sort_thread(void *arg) {
   sort_args_t *args = (sort_args_t *) arg;
   merge_sort_parallel(args->nums, args->from, args->to, args->target, args->threads);
   return NULL;
 }
 
+//merge sort w parallell recursion
 void merge_sort_parallel(long nums[], int from, int to, long target[], int threads) {
   // when one thread left- use sngle-threaded merge sort.
   if (threads <= 1 || to - from <= 1) {

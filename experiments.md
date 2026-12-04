@@ -5,7 +5,7 @@
 
 - CPU:Intel(R) Xeon(R) Silver 4214R CPU @ 2.40GHz 
 - Cores:24
-- Cache size (if known):
+- Cache size (if known):L1d 32K, L1i 32K, L2 1024K, L3 16896K
 - RAM:156 GiB 
 - Storage (if known):6.0 GB 
 - OS: Rocky Linux 8.10
@@ -13,7 +13,7 @@
 ### Input data
 
 My data set is 100,000,000 integers large, which I created using "./numbers 1 100000000 > /tmp/big.txt " in the terminal. 
-It took msort 24.83 seconds to sort it. 
+It took msort 24.83 seconds to sort it, and about 1068 processes were running before experiments (`ps aux | wc -l`). 
 
 ### Experiments
 
@@ -54,7 +54,7 @@ Sorting portion timings:
 
 #### 8 Threads
 
-Command used to run experiment: 'MSORT_THREADS=4 ./tmsort /tmp/big.txt > /dev/null`
+Command used to run experiment: 'MSORT_THREADS=8 ./tmsort /tmp/big.txt > /dev/null`
 
 Sorting portion timings:
 
@@ -120,7 +120,7 @@ Sorting portion timings:
 ### Input data
 
 My data set is 100,000,000 integers large, which I created using "./numbers 1 100000000 > /tmp/big.txt" in the terminal.
-It took msort 16.58 seconds to sort it.
+It took msort 16.58 seconds to sort it, and about 582 processes were running before the experiments (`ps aux | wc -l`).
 
 
 ### Experiments
